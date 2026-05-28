@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX Masterclass: Moon Knight</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mk: {
+                            sand: '#e8dcc4',
+                            gold: '#b48600',
+                            brown: '#3e2a14',
+                            night: '#0f1115',
+                            silver: '#e2e8f0'
+                        }
+                    },
+                    fontFamily: {
+                        myth: ['Cinzel', 'serif'],
+                        base: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ==================================================================
+           DYNAMIC THEME ENGINE: MUSEUM (Steven) vs NIGHT (Moon Knight)
+           ================================================================== */
+        
+        :root {
+            /* Theme 1: Steven Grant (Museum, Sand, Boring Life) */
+            --bg-top: #fdfaf6;
+            --bg-bot: #e8dcc4;
+            --panel-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #3e2a14;
+            --text-muted: #78634c;
+            --accent: #b48600; /* Egyptian Gold */
+            --accent-glow: rgba(180, 134, 0, 0.3);
+            --border-color: #d1bfae;
+            --btn-text: #ffffff;
+            --card-shadow: 0 10px 25px rgba(62, 42, 20, 0.1);
+        }
+
+        body.theme-moon {
+            /* Theme 2: Marc Spector (Night, Silver, Chaos) */
+            --bg-top: #050505;
+            --bg-bot: #0f1115;
+            --panel-bg: rgba(20, 24, 30, 0.85); 
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #e2e8f0; /* Moon Silver */
+            --accent-glow: rgba(226, 232, 240, 0.5);
+            --border-color: #334155;
+            --btn-text: #0f1115;
+            --card-shadow: 0 0 30px rgba(226, 232, 240, 0.15);
+        }
+
+        body {
+            background-color: var(--bg-bot);
+            background-image: linear-gradient(135deg, var(--bg-top), var(--bg-bot));
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.8s ease;
+            overflow: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* Typography */
+        h1, h2, h3, .font-myth { font-family: 'Cinzel', serif; }
+
+        /* Component Styles */
+        .mk-panel {
+            background: var(--panel-bg); backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color); box-shadow: var(--card-shadow);
+            border-radius: 0.5rem; transition: all 0.5s ease;
+        }
+
+        .mk-btn {
+            background-color: var(--accent); color: var(--btn-text);
+            font-family: 'Cinzel', serif; font-size: 1.1rem; font-weight: 900;
+            text-transform: uppercase; letter-spacing: 0.1em;
+            box-shadow: 0 5px 15px var(--accent-glow); transition: all 0.3s ease;
+            border-radius: 0.25rem; border: none; cursor: pointer;
+        }
+        .mk-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px var(--accent-glow); filter: brightness(1.1); }
+        .mk-btn:active { transform: translateY(1px); }
+
+        .mk-btn-outline { background-color: transparent; color: var(--text-main); border: 1px solid var(--border-color); transition: all 0.2s; font-weight: bold; }
+        .mk-btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* --- Scroll & Slide Layout --- */
+        .slide { display: none; opacity: 0; width: 100%; height: 100%; overflow-y: auto; position: relative; z-index: 10; }
+        .slide.active { display: flex; flex-direction: column; align-items: center; animation: fadeIn 0.6s forwards; }
+        .slide.active::before, .slide.active::after { content: ''; margin: auto; }
+        
+        .page-content { width: 100%; max-width: 950px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; text-align: center; flex-shrink: 0; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- Interactive Elements --- */
+        .interactive-card { cursor: pointer; transition: all 0.3s ease; }
+        .interactive-card:hover { border-color: var(--accent); box-shadow: var(--card-shadow); transform: translateY(-3px); }
+        .reveal-content { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.5s ease; }
+        .interactive-card.open .reveal-content { max-height: 500px; opacity: 1; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border-color); }
+
+        .follow-up-box { background: rgba(0,0,0,0.03); border-left: 4px solid var(--accent); padding: 0.75rem 1rem; border-radius: 0 0.5rem 0.5rem 0; margin-top: 1rem; text-align: left; }
+        body.theme-moon .follow-up-box { background: rgba(255,255,255,0.05); }
+
+        /* Follow up Prompts */
+        .speaking-starter { background: var(--bg-top); border: 1px solid var(--border-color); border-left: 6px solid var(--accent); box-shadow: var(--card-shadow); padding: 1.25rem 1.5rem; margin-top: 1.5rem; text-align: left; border-radius: 0.5rem; }
+
+        /* --- Click-to-Match Logic --- */
+        .match-btn { width: 100%; padding: 1rem; text-align: left; border: 2px solid var(--border-color); border-radius: 0.5rem; background: var(--panel-bg); cursor: pointer; transition: all 0.2s; font-family: var(--font-base); font-weight: 700; color: var(--text-main); }
+        .match-btn:hover:not(.matched) { border-color: var(--accent); }
+        .match-btn.selected { border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); transform: scale(1.02); }
+        .match-btn.matched { border-color: #10b981; background: rgba(16, 185, 129, 0.1); color: #10b981; pointer-events: none; }
+        @keyframes shakeError { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); border-color: red; } 50% { transform: translateX(5px); border-color: red; } 75% { transform: translateX(-5px); border-color: red; } }
+        .error-shake { animation: shakeError 0.4s ease; }
+
+        /* --- Clickable Script & Modal --- */
+        .clickable-word { display: inline-block; cursor: pointer; font-weight: 800; color: var(--accent); border-bottom: 2px dashed var(--accent); transition: all 0.2s; padding: 0 4px; border-radius: 4px; }
+        .clickable-word:hover { background: var(--accent); color: var(--btn-text); }
+        #dict-modal { position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); }
+        .moon-modal-bg { background: linear-gradient(135deg, #1c2026 0%, #0f1115 100%); border: 2px solid #e2e8f0; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+
+        /* --- THE SHATTERED MIRROR TRANSITION --- */
+        #mirror-layer { position: fixed; inset: 0; z-index: 9999; display: none; pointer-events: none; background: #000; opacity: 0; }
+        .mirror-active { display: block !important; animation: shatterAnim 3.5s forwards; }
+        /* Simulates glass cracking and lights out */
+        @keyframes shatterAnim {
+            0% { opacity: 0; }
+            5% { opacity: 1; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><path d="M0,0 L500,500 M500,0 L0,500 M250,250 L250,0 M250,250 L100,600 M250,250 L700,400" stroke="white" stroke-width="2"/></svg>') center/cover no-repeat; filter: invert(1); }
+            10% { filter: invert(0); }
+            15% { opacity: 1; background: #000; }
+            60% { opacity: 1; background: #000; }
+            100% { opacity: 0; background: transparent; }
+        }
+
+        /* Praise Pop-up */
+        @keyframes popUpPraise { 0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; } 10% { transform: translate(-50%, 0) scale(1.1); opacity: 1; } 15% { transform: translate(-50%, 0) scale(1); opacity: 1; } 90% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; } }
+        .praise-anim { animation: popUpPraise 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    </style>
+</head>
+<body class="selection:bg-[var(--accent)] selection:text-[var(--btn-text)]">
+
+    <!-- THE SHATTERED MIRROR LAYER -->
+    <div id="mirror-layer">
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-white font-myth opacity-0" style="animation: fadeIn 1s 1s forwards;">
+            <span class="text-7xl mb-4 font-black drop-shadow-[0_0_20px_#e2e8f0]">🌙</span>
+            <span class="text-3xl mt-2 tracking-widest uppercase">Embrace the Chaos</span>
+        </div>
+    </div>
+
+    <!-- DICTIONARY MODAL -->
+    <div id="dict-modal">
+        <div class="moon-modal-bg rounded-xl max-w-lg w-full m-4 p-8 relative z-10 text-white flex flex-col text-left">
+            <button onclick="closeDict()" class="absolute top-4 right-4 text-white/50 hover:text-white font-black text-2xl z-20">✕</button>
+            <h3 id="dict-word" class="font-myth font-black text-4xl mb-4 text-[#e2e8f0] uppercase tracking-wider drop-shadow-md">Word</h3>
+            <div class="bg-black/50 p-6 rounded border border-[#e2e8f0]/30 mb-6">
+                <p id="dict-def" class="text-lg font-medium leading-relaxed">Definition goes here.</p>
+            </div>
+            <!-- Follow Up Box -->
+            <div class="border-l-4 border-[#b48600] bg-white/5 p-4 rounded-r">
+                <p class="text-[10px] font-black text-[#b48600] uppercase tracking-widest mb-2 font-base">🗣️ Discussion Prompt:</p>
+                <p id="dict-prompt" class="font-medium text-sm text-gray-200">Question goes here?</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- GIANT PRAISE POPUP -->
+    <div id="praise-popup" class="fixed top-[15%] left-1/2 hidden text-accent font-black text-2xl md:text-3xl text-center z-[10000] uppercase tracking-widest w-full pointer-events-none transform -translate-x-1/2 font-myth">
+        <span id="praise-text" class="bg-[var(--panel-bg)] px-8 py-4 border-2 border-accent rounded-xl inline-flex items-center gap-3 shadow-2xl backdrop-blur-md"></span>
+    </div>
+
+    <!-- TOP BAR -->
+    <header class="fixed top-0 left-0 w-full h-16 mk-panel rounded-none border-t-0 border-l-0 border-r-0 border-b z-40 flex items-center justify-between px-4 md:px-6 transition-colors duration-1000">
+        <div class="flex items-center gap-2 md:gap-4">
+            <span class="text-2xl drop-shadow-md opacity-80" id="header-icon">🏺</span>
+            <h1 class="font-myth font-black tracking-widest text-lg text-[var(--text-main)] uppercase hidden md:block" id="header-title">The British Museum</h1>
+            <span class="border border-accent text-accent font-bold text-[10px] md:text-xs px-2 md:px-3 py-1 rounded tracking-widest md:ml-2 uppercase bg-[var(--accent-glow)]">LEVEL: A1+</span>
+        </div>
+        <div class="flex items-center gap-3 md:gap-4">
+            <!-- Praise System -->
+            <div class="flex items-center gap-2 bg-[var(--text-main)]/5 border border-[var(--border-color)] rounded px-2 py-1 shadow-inner mr-1 md:mr-2">
+                <span class="hidden lg:inline text-[10px] opacity-70 font-bold mr-1 uppercase tracking-widest font-base">Feedback:</span>
+                <button onclick="triggerPraise('EXCELLENT!', '🌟')" class="text-lg hover:scale-125 transition-transform drop-shadow-md">🌟</button>
+                <button onclick="triggerPraise('PERFECT GRAMMAR!', '📜')" class="text-lg hover:scale-125 transition-transform drop-shadow-md">📜</button>
+                <button onclick="triggerPraise('EMBRACE THE CHAOS!', '🌙')" class="text-lg hover:scale-125 transition-transform drop-shadow-md">🌙</button>
+            </div>
+            <button onclick="toggleNotepad()" class="font-base text-[10px] md:text-xs font-bold mk-btn px-4 py-1.5 uppercase tracking-widest shadow-md">
+                Notes
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="pt-16 pb-16 w-full flex-1 relative flex flex-col z-10 overflow-hidden double-click-area">
+        <div class="w-full h-full relative" id="slides-container">
+            
+            <!-- ========================================== -->
+            <!-- ACT I: THE BORING LIFE (Pages 1-5)         -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 1: COVER -->
+            <section class="slide active">
+                <div class="page-content">
+                    <!-- Centralized Cinematic Poster -->
+                    <div class="w-full max-w-[200px] md:max-w-[280px] mk-panel p-2 mb-6 shadow-2xl relative border border-[var(--border-color)] mx-auto flex justify-center">
+                        <img src="https://m.media-amazon.com/images/M/MV5BNDAzNmYwZjgtNDc3YS00ZDMyLTk0MjktMTg4MGNmNGU3MjlhXkEyXkFqcGc@._V1_.jpg" alt="Moon Knight Poster" class="w-full h-auto object-cover opacity-95 rounded">
+                    </div>
+                    <span class="text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-[var(--accent)] mb-3 border-b-2 border-accent px-4 py-1 bg-[var(--panel-bg)] font-base">WOLFLIX Masterclass</span>
+                    <h1 class="text-4xl md:text-7xl font-myth font-black mb-2 text-[var(--text-main)] uppercase tracking-widest drop-shadow-sm">Moon Knight</h1>
+                    <h2 class="text-sm md:text-xl font-bold text-accent mb-8 uppercase tracking-widest font-base">Daily Routines</h2>
+                    
+                    <button onclick="nextSlide()" class="mk-btn px-10 py-4 text-lg md:text-xl flex items-center gap-3 mx-auto">
+                        Start the Routine
+                    </button>
+                </div>
+            </section>
+
+            <!-- PAGE 2: WELCOME DIRECTIVE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Directive 01</h2>
+                    <h1 class="text-3xl md:text-5xl font-myth uppercase mb-6 font-black text-[var(--text-main)]">Teacher Briefing</h1>
+                    
+                    <div class="mk-panel p-8 md:p-12 max-w-4xl w-full text-lg leading-relaxed text-[var(--text-main)] text-left mx-auto">
+                        <p class="mb-4 font-bold text-2xl border-b border-[var(--border-color)] pb-3">This is an A1+ (High-Beginner) Masterclass.</p>
+                        <p class="mb-6 opacity-90">We will use a dark, psychological superhero trailer to practice basic daily routines. It's proof that beginners don't need childish topics!</p>
+                        <div class="bg-[var(--bg-top)] p-6 rounded border border-[var(--border-color)] mt-4">
+                            <h3 class="font-myth uppercase text-base mb-3 accent-text tracking-widest font-black text-accent">Grammar Targets:</h3>
+                            <ul class="list-none pl-2 text-base space-y-3 font-bold font-base">
+                                <li class="flex items-center gap-3"><span class="text-xl">☀️</span> <strong>Present Simple:</strong> Affirmative, Negative & Questions (I wake up, He doesn't sleep).</li>
+                                <li class="flex items-center gap-3"><span class="text-xl">⏰</span> <strong>Adverbs of Frequency:</strong> Always, Sometimes, Never.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3: WARM UP 1 (SLEEP) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Warm-Up 1</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-10 font-black text-[var(--text-main)]">Sleep</h1>
+                    
+                    <div class="mk-panel p-10 md:p-14 max-w-4xl w-full text-center mx-auto shadow-xl">
+                        <span class="text-7xl mb-8 block drop-shadow-md">🛌</span>
+                        <p class="text-2xl md:text-3xl font-bold mb-8 leading-relaxed text-[var(--text-main)]">
+                            "Do you sleep well at night? Do you feel tired in the morning?"
+                        </p>
+                        
+                        <div class="speaking-starter mx-auto max-w-2xl">
+                            <p class="font-bold text-accent font-base text-sm mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg font-medium">"I usually sleep [ good / bad ]..."</p>
+                            <p class="italic text-lg font-medium">"In the morning, I feel..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 4: WARM UP 2 (DREAMS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Warm-Up 2</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-10 font-black text-[var(--text-main)]">Dreams</h1>
+                    
+                    <div class="mk-panel p-10 md:p-14 max-w-4xl w-full text-center border-t-4 border-accent mx-auto">
+                        <span class="text-7xl mb-8 block drop-shadow-md">💭</span>
+                        <p class="text-2xl md:text-3xl font-bold mb-8 leading-relaxed text-[var(--text-main)]">
+                            "Do you remember your dreams? Do you sometimes have nightmares (bad dreams)?"
+                        </p>
+                        
+                        <div class="speaking-starter mx-auto max-w-2xl">
+                            <p class="font-bold text-accent font-base text-sm mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg font-medium">"I [ always / sometimes / never ] remember my dreams."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 5: THE PROBLEM -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">The Character</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-10 font-black text-[var(--text-main)]">Steven Grant</h1>
+                    
+                    <div class="mk-panel p-10 md:p-14 max-w-4xl w-full text-center mx-auto border-t-4 border-gray-600">
+                        <p class="text-xl md:text-2xl font-bold mb-8 leading-relaxed text-[var(--text-main)]">
+                            Steven is a normal, boring man. He works in a museum gift shop.<br>But every night, before he goes to sleep, he ties his leg to his bed.
+                        </p>
+                        <p class="text-2xl font-black text-accent mb-6 font-myth">WHY?</p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg text-left border border-[var(--border-color)]">
+                            <p class="font-bold text-accent font-base text-sm mb-1 tracking-widest uppercase">🗣️ Follow-up (Guess):</p>
+                            <p class="font-medium text-lg">"I think he ties his leg because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT II: PRE-TEACHING (Pages 6-11)          -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 6: LEXICON I (SLEEP WORDS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Vocabulary</h2>
+                    <h1 class="text-3xl md:text-5xl font-myth uppercase mb-8 font-black text-[var(--text-main)]">Sleep Words</h1>
+                    <p class="text-center text-lg mb-8 text-[var(--text-muted)] font-bold">Select the English word, then select the correct definition/translation. Click to match.</p>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto items-stretch">
+                        <!-- Words -->
+                        <div class="flex-1 space-y-4" id="lex1-words">
+                            <button class="match-btn word-btn-1" data-match="1" onclick="handleMatchSelect(this, 'word', 1)">Awake</button>
+                            <button class="match-btn word-btn-1" data-match="2" onclick="handleMatchSelect(this, 'word', 1)">Asleep</button>
+                            <button class="match-btn word-btn-1" data-match="3" onclick="handleMatchSelect(this, 'word', 1)">Nightmare</button>
+                            <button class="match-btn word-btn-1" data-match="4" onclick="handleMatchSelect(this, 'word', 1)">Tired</button>
+                        </div>
+                        <!-- Definitions -->
+                        <div class="flex-1 space-y-4" id="lex1-defs">
+                            <div class="match-btn def-btn-1 relative" data-match="3" onclick="handleMatchSelect(this, 'def', 1)">
+                                <span class="def-text">A very bad or scary dream.</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-accent uppercase text-[10px] mb-1">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">What is the worst nightmare you remember?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-1 relative" data-match="1" onclick="handleMatchSelect(this, 'def', 1)">
+                                <span class="def-text">Not sleeping. (Acordado)</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-accent uppercase text-[10px] mb-1">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">Are you awake or sleepy right now?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-1 relative" data-match="4" onclick="handleMatchSelect(this, 'def', 1)">
+                                <span class="def-text">Needing rest or sleep. (Cansado)</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-accent uppercase text-[10px] mb-1">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">Why do you usually feel tired? (Work, study?)</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-1 relative" data-match="2" onclick="handleMatchSelect(this, 'def', 1)">
+                                <span class="def-text">Sleeping. (Adormecido)</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-accent uppercase text-[10px] mb-1">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">How many hours are you usually asleep every night?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 7: LEXICON II (ACTION VERBS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Vocabulary</h2>
+                    <h1 class="text-3xl md:text-5xl font-myth uppercase mb-8 font-black text-[var(--text-main)]">Action Verbs</h1>
+                    <p class="text-center text-lg mb-8 text-[var(--text-muted)] font-bold">Match the verbs to their meanings.</p>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto items-stretch">
+                        <!-- Words -->
+                        <div class="flex-1 space-y-4" id="lex2-words">
+                            <button class="match-btn word-btn-2" data-match="1" onclick="handleMatchSelect(this, 'word', 2)">To lose control</button>
+                            <button class="match-btn word-btn-2" data-match="2" onclick="handleMatchSelect(this, 'word', 2)">To fall</button>
+                            <button class="match-btn word-btn-2" data-match="3" onclick="handleMatchSelect(this, 'word', 2)">To run</button>
+                            <button class="match-btn word-btn-2" data-match="4" onclick="handleMatchSelect(this, 'word', 2)">To forget</button>
+                        </div>
+                        <!-- Definitions -->
+                        <div class="flex-1 space-y-4" id="lex2-defs">
+                            <div class="match-btn def-btn-2 relative" data-match="4" onclick="handleMatchSelect(this, 'def', 2)">
+                                <span class="def-text">Not able to remember something. (Esquecer)</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-accent uppercase text-[10px] mb-1">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">Do you often forget where you put your keys or phone?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-2 relative" data-match="1" onclick="handleMatchSelect(this, 'def', 2)">
+                                <span class="def-text">When you can't stop what your body or mind is doing.</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-accent uppercase text-[10px] mb-1">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">Have you ever lost control of your emotions (like getting very angry or laughing too much)?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-2 relative" data-match="3" onclick="handleMatchSelect(this, 'def', 2)">
+                                <span class="def-text">To move very fast on your legs. (Correr)</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-accent uppercase text-[10px] mb-1">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">Do you like to run for exercise?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-2 relative" data-match="2" onclick="handleMatchSelect(this, 'def', 2)">
+                                <span class="def-text">To drop down to the ground. (Cair)</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-accent uppercase text-[10px] mb-1">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">Have you ever fallen down in public?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 8: GRAMMAR 1 (PRESENT SIMPLE) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Grammar Focus</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-8 font-black text-[var(--text-main)]">Daily Routine</h1>
+                    
+                    <div class="mk-panel p-10 max-w-4xl mx-auto w-full text-left">
+                        <p class="text-xl font-bold mb-6 border-b border-[var(--border-color)] pb-4 text-gray-800">We use the <strong>Present Simple</strong> to talk about facts and habits.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-[var(--bg-top)] p-6 rounded-lg shadow-inner border border-[var(--border-color)]">
+                                <h3 class="text-lg font-black text-accent mb-2 uppercase tracking-widest">Affirmative (+)</h3>
+                                <p class="text-lg font-medium text-gray-700">"I <span class="text-accent font-bold">wake up</span> early."</p>
+                                <p class="text-lg font-medium text-gray-700 mt-2">"Steven <span class="text-accent font-bold">works</span> in a museum." (Add 's' for He/She/It)</p>
+                            </div>
+                            <div class="bg-[var(--bg-top)] p-6 rounded-lg shadow-inner border border-[var(--border-color)]">
+                                <h3 class="text-lg font-black text-red-600 mb-2 uppercase tracking-widest">Negative (-)</h3>
+                                <p class="text-lg font-medium text-gray-700">"I <span class="text-red-600 font-bold">don't sleep</span> well."</p>
+                                <p class="text-lg font-medium text-gray-700 mt-2">"He <span class="text-red-600 font-bold">doesn't remember</span> his name."</p>
+                            </div>
+                            <div class="bg-[var(--bg-top)] p-6 rounded-lg shadow-inner border border-[var(--border-color)] md:col-span-2">
+                                <h3 class="text-lg font-black text-blue-600 mb-2 uppercase tracking-widest">Questions (?)</h3>
+                                <p class="text-lg font-medium text-gray-700">"<span class="text-blue-600 font-bold">Do</span> you <span class="text-blue-600 font-bold">hear</span> voices?"</p>
+                                <p class="text-lg font-medium text-gray-700 mt-2">"<span class="text-blue-600 font-bold">Does</span> he <span class="text-blue-600 font-bold">know</span> the truth?"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 9: GRAMMAR 2 (ADVERBS OF FREQUENCY) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Grammar Focus</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-8 font-black text-[var(--text-main)]">How Often?</h1>
+                    
+                    <div class="mk-panel p-10 max-w-4xl mx-auto w-full text-center border-t-8 border-accent">
+                        <p class="text-xl font-bold mb-6 text-gray-800">Adverbs of frequency show how many times a habit happens.</p>
+                        
+                        <div class="flex flex-col gap-4 text-left max-w-md mx-auto mb-8 font-bold text-lg text-gray-700">
+                            <div class="flex justify-between border-b border-[var(--border-color)] pb-2"><span>Always</span><span class="text-green-600">100%</span></div>
+                            <div class="flex justify-between border-b border-[var(--border-color)] pb-2"><span>Usually</span><span class="text-blue-500">80%</span></div>
+                            <div class="flex justify-between border-b border-[var(--border-color)] pb-2"><span>Sometimes</span><span class="text-yellow-600">50%</span></div>
+                            <div class="flex justify-between"><span>Never</span><span class="text-red-600">0%</span></div>
+                        </div>
+
+                        <div class="bg-[var(--bg-top)] p-4 rounded text-left border border-[var(--border-color)] inline-block">
+                            <p class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-1">Rule:</p>
+                            <p class="font-medium text-gray-800">Put the adverb <strong>BEFORE</strong> the main verb.</p>
+                            <p class="italic text-accent mt-1">"Steven <span class="font-bold underline">always</span> wakes up tired."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 10: INTERACTIVE CHALLENGE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Interactive Challenge</h2>
+                    <h1 class="text-3xl md:text-5xl font-myth uppercase mb-8 font-black text-[var(--text-main)]">Fix Steven's Routine</h1>
+                    <p class="text-center text-lg mb-8 text-[var(--text-muted)] font-bold max-w-2xl">Choose the correct option to describe Steven's problem. Click to reveal.</p>
+
+                    <div class="space-y-4 max-w-3xl mx-auto w-full text-base font-bold">
+                        <div class="mk-panel p-5 border-l-4 border-l-red-500 interactive-card text-left" onclick="this.querySelector('.ans').classList.toggle('hidden'); this.classList.toggle('open')">
+                            <p class="text-gray-700 mb-2">1. Steven _______ well at night.</p>
+                            <p class="text-sm text-gray-500 font-normal">A) don't sleep &nbsp;&nbsp; B) doesn't sleep &nbsp;&nbsp; C) isn't sleep</p>
+                            <div class="reveal-content mt-3 border-t border-[var(--border-color)] pt-3">
+                                <div class="ans hidden text-red-600">> B) doesn't sleep (He/She/It uses doesn't).</div>
+                            </div>
+                        </div>
+                        <div class="mk-panel p-5 border-l-4 border-l-blue-500 interactive-card text-left" onclick="this.querySelector('.ans').classList.toggle('hidden'); this.classList.toggle('open')">
+                            <p class="text-gray-700 mb-2">2. He _______ tired in the morning.</p>
+                            <p class="text-sm text-gray-500 font-normal">A) wakes always up &nbsp;&nbsp; B) always wakes up &nbsp;&nbsp; C) always wake up</p>
+                            <div class="reveal-content mt-3 border-t border-[var(--border-color)] pt-3">
+                                <div class="ans hidden text-blue-600">> B) always wakes up (Adverb before the verb + 's').</div>
+                            </div>
+                        </div>
+                        <div class="mk-panel p-5 border-l-4 border-l-green-600 interactive-card text-left" onclick="this.querySelector('.ans').classList.toggle('hidden'); this.classList.toggle('open')">
+                            <p class="text-gray-700 mb-2">3. "_______ you hear voices?"</p>
+                            <p class="text-sm text-gray-500 font-normal">A) Do &nbsp;&nbsp; B) Are &nbsp;&nbsp; C) Does</p>
+                            <div class="reveal-content mt-3 border-t border-[var(--border-color)] pt-3">
+                                <div class="ans hidden text-green-600">> A) Do (Question with 'you' uses Do).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 11: SPEAKING YOUR ROUTINE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Speaking Module</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-8 font-black text-[var(--text-main)]">Your Routine</h1>
+                    
+                    <div class="mk-panel p-10 md:p-12 max-w-4xl mx-auto w-full text-center shadow-xl">
+                        <span class="text-6xl mb-6 block">☕</span>
+                        <p class="text-xl font-bold mb-8 text-gray-800">
+                            Tell me about your morning routine using adverbs of frequency (Always, Usually, Sometimes, Never).
+                        </p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded text-left border border-[var(--border-color)] mx-auto max-w-md">
+                            <p class="font-bold text-accent text-sm mb-2 tracking-widest uppercase">🗣️ Prompts:</p>
+                            <ul class="space-y-2 text-gray-700 font-medium italic">
+                                <li>"I always wake up at..."</li>
+                                <li>"I sometimes eat..."</li>
+                                <li>"I never drink..."</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT III: EMBRACE THE CHAOS (Transition)    -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 12: THE VOICES -->
+            <section class="slide text-center">
+                <div class="page-content">
+                    <div class="max-w-4xl mx-auto flex flex-col items-center justify-center w-full">
+                        <span class="text-8xl mb-6 block drop-shadow-md opacity-80">🪞</span>
+                        <h2 class="font-base font-bold tracking-widest mb-4 uppercase text-sm text-accent animate-pulse">The Problem</h2>
+                        <h1 class="text-4xl md:text-6xl font-myth uppercase mb-8 font-black text-[var(--text-main)]">The Mirror</h1>
+                        <div class="mk-panel p-10 max-w-3xl border-t-4 border-t-accent text-xl leading-relaxed font-bold font-base text-gray-800 shadow-2xl">
+                            <p class="mb-4">Steven doesn't just have a sleep problem.</p>
+                            <p>When he looks in the mirror, his reflection talks to him. It tells him his name is <strong class="text-accent">Marc</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 13: THE SHATTERED MIRROR (WOW MECHANIC) -->
+            <section class="slide">
+                <div class="page-content">
+                    <div class="w-full max-w-3xl mx-auto flex flex-col items-center justify-center text-center h-full">
+                        <h2 class="font-base font-bold tracking-widest mb-4 uppercase text-sm text-accent animate-pulse">Mental Fracture</h2>
+                        <h1 class="text-5xl md:text-7xl font-myth uppercase mb-12 font-black text-[var(--text-main)] drop-shadow-md">Lose Control</h1>
+                        
+                        <button onclick="triggerMirrorShatter()" class="mk-btn px-12 py-6 text-2xl w-full max-w-md shadow-xl bg-gray-900 text-white" id="shatter-btn">
+                            LOOK IN THE MIRROR
+                        </button>
+                        <p class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mt-8">Student: Click to see the truth.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- THEME SHIFTS TO MOON KNIGHT (NIGHT) HERE   -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 14: SCREENING PREP (MOON MODE) -->
+            <section class="slide text-center">
+                <div class="page-content">
+                    <div class="max-w-4xl mx-auto flex flex-col items-center w-full">
+                        <span class="text-7xl mb-6 block drop-shadow-[0_0_20px_var(--accent-glow)]">🌙</span>
+                        <h2 class="font-base font-bold tracking-widest mb-3 uppercase text-xs text-accent">Video Prep</h2>
+                        <h1 class="text-4xl md:text-6xl font-myth uppercase mb-8 font-black text-white drop-shadow-md">Embrace the Chaos</h1>
+                        
+                        <div class="mk-panel p-8 md:p-10 max-w-3xl border-l-4 border-l-accent text-lg leading-relaxed text-left w-full shadow-[0_0_30px_var(--accent-glow)] text-gray-300">
+                            <p class="mb-6 font-bold text-white border-b border-gray-700 pb-4">
+                                "Watch the official trailer for Moon Knight. Pay attention to the simple actions."
+                            </p>
+                            <p class="mb-3 font-bold">> How does Steven look when he wakes up?</p>
+                            <p class="mb-3">> Where does he hide his phone?</p>
+                            <p class="font-bold text-accent">> What color is the superhero suit?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 15: THE SCREENING ROOM -->
+            <section class="slide h-full">
+                <div class="page-content h-full w-full max-w-6xl mx-auto">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent text-center drop-shadow-md">Video Evidence</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-8 text-center font-black text-white drop-shadow-xl">Official Trailer</h1>
+                    
+                    <div class="w-full aspect-video rounded-xl overflow-hidden border border-gray-700 bg-black shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative shrink-0">
+                        <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/x7Krla_UxRg?rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT IV: POST-TEACHING (Pages 16-19)        -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 16: COMPREHENSION CHECK -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent text-center">Data Analysis</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-10 text-center font-black text-white drop-shadow-md">Comprehension</h1>
+                    
+                    <div class="space-y-6 max-w-4xl mx-auto w-full">
+                        <div class="mk-panel p-8 interactive-card text-left border border-gray-700" onclick="this.classList.toggle('open')">
+                            <p class="font-bold text-xl md:text-2xl text-white font-base">Q: Does he know the difference between dreams and real life?</p>
+                            <div class="reveal-content text-accent font-bold text-lg mt-4 border-t border-gray-600 pt-4">
+                                [ No. He says "I can't tell the difference between my waking life and dreams." ]
+                            </div>
+                        </div>
+                        <div class="mk-panel p-8 interactive-card text-left border border-gray-700" onclick="this.classList.toggle('open')">
+                            <p class="font-bold text-xl md:text-2xl text-white font-base">Q: What did the voice on the phone call him?</p>
+                            <div class="reveal-content text-accent font-bold text-lg mt-4 border-t border-gray-600 pt-4">
+                                [ The voice called him "Marc", not Steven. ]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 17: SCRIPT DECRYPTION (MECHANIC) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent text-center">Audio Analysis</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-6 text-center font-black text-white">The Doctor</h1>
+                    <p class="text-sm text-gray-400 mb-8 font-base uppercase tracking-widest">Click highlighted words to reveal definitions and questions.</p>
+
+                    <div class="mk-panel p-8 md:p-12 max-w-4xl mx-auto w-full text-left font-medium text-xl leading-loose text-gray-300 border border-gray-700">
+                        "Steven... do you have problems with <span class="clickable-word" onclick="showDef('Sleep', 'To rest with your eyes closed.', 'How many hours of sleep do you need to feel good?')">sleep</span>? I have a sleeping <span class="clickable-word" onclick="showDef('Disorder', 'An illness that disrupts normal physical or mental functions. A problem.', 'Do you know anyone who has a sleep disorder like insomnia?')">disorder</span>... I can't tell the difference between my waking life and <span class="clickable-word" onclick="showDef('Dreams', 'Images and stories your mind creates while you sleep.', 'Do your dreams ever feel 100% real?')">dreams</span>... There's chaos in you. <span class="clickable-word" onclick="showDef('Embrace', 'To accept a belief, theory, or change willingly and enthusiastically. To hug.', 'Is it better to fight your problems or embrace them to find a solution?')">Embrace</span> the chaos."
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 18: GRAMMAR APPLIED -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent text-center">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-8 text-center font-black text-white">Steven's Truth</h1>
+                    <p class="text-center text-lg mb-10 text-gray-400 font-bold max-w-2xl mx-auto">Fill in the blanks with the correct Present Simple verb. Click to reveal.</p>
+
+                    <div class="space-y-6 max-w-4xl mx-auto w-full text-xl font-bold font-base">
+                        <div class="mk-panel p-6 border-l-4 border-red-600 interactive-card text-left" onclick="this.querySelector('.ans').classList.toggle('hidden')">
+                            <p class="text-gray-300 mb-2">Steven <span class="border-b-2 border-gray-600 px-6 mx-2 text-transparent">___</span> (not/sleep) well. He is always tired.</p>
+                            <div class="ans hidden mt-4 pt-4 border-t border-gray-700 text-red-500 font-bold text-2xl uppercase">> doesn't sleep</div>
+                        </div>
+                        <div class="mk-panel p-6 border-l-4 border-blue-500 interactive-card text-left" onclick="this.querySelector('.ans').classList.toggle('hidden')">
+                            <p class="text-gray-300 mb-2">He <span class="border-b-2 border-gray-600 px-6 mx-2 text-transparent">___</span> (hear) voices in his head.</p>
+                            <div class="ans hidden mt-4 pt-4 border-t border-gray-700 text-blue-400 font-bold text-2xl uppercase">> hears</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 19: DEEP DISCUSSION -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent text-center">Philosophy</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-10 text-center font-black text-white drop-shadow-md">Hero or Sick?</h1>
+                    
+                    <div class="mk-panel p-12 max-w-4xl mx-auto w-full text-center border-t-2 border-accent">
+                        <span class="text-7xl mb-8 block opacity-80">🧠</span>
+                        <p class="text-xl font-medium leading-relaxed mb-10 text-gray-200">
+                            "In this story, the superhero's power comes from a mental illness (Dissociative Identity Disorder). Do you think this makes the hero more interesting or more tragic?"
+                        </p>
+                        
+                        <div class="bg-black/50 p-6 rounded text-left border border-gray-700">
+                            <p class="font-bold text-accent font-base text-sm mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg text-white">"I think it makes him more... because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT V: ROLEPLAYS & SECOND WATCH            -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 20: ROLEPLAY 1 (DOCTOR VS PATIENT) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent text-center">Roleplay</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-10 text-center font-black text-white">The Appointment</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto min-h-[40vh]">
+                        <!-- Student (Patient) -->
+                        <div class="flex-1 mk-panel p-8 text-center bg-gray-900 border-gray-700 border-t-4 border-t-accent">
+                            <h3 class="text-2xl font-black mb-2 uppercase text-white font-myth">Student</h3>
+                            <p class="text-sm tracking-widest mb-6 font-bold uppercase text-accent font-base">Plays: The Patient (Steven)</p>
+                            <p class="text-lg italic font-medium text-gray-300 text-left">Tell the doctor about your routine. Say what you <strong class="text-white">always</strong> do, what you <strong class="text-white">never</strong> do, and that you don't sleep.</p>
+                        </div>
+                        <!-- Teacher (Doctor) -->
+                        <div class="flex-1 mk-panel p-8 text-center bg-blue-900/10 border-blue-900/50 border-t-4 border-t-blue-500">
+                            <h3 class="text-2xl font-black mb-2 uppercase text-blue-400 font-myth">Teacher</h3>
+                            <p class="text-sm tracking-widest mb-6 font-bold uppercase text-blue-500 font-base">Plays: The Doctor</p>
+                            <p class="text-lg italic font-medium text-gray-300 text-left">Ask the patient questions in the Present Simple. "Do you sleep well? What time do you wake up?"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 21: ROLEPLAY 2 (THE MIRROR) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent text-center">Roleplay</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-10 text-center font-black text-white">The Mirror</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto min-h-[40vh]">
+                        <!-- Teacher (Steven) -->
+                        <div class="flex-1 mk-panel p-8 text-center bg-gray-900 border-gray-700">
+                            <h3 class="text-2xl font-black mb-2 uppercase text-gray-400 font-myth">Teacher</h3>
+                            <p class="text-sm tracking-widest mb-6 font-bold uppercase text-gray-500 font-base">Plays: Steven (Scared)</p>
+                            <p class="text-lg italic font-medium text-gray-300 text-left">"Who are you? Leave me alone! I don't want to fight!"</p>
+                        </div>
+                        <!-- Student (Marc) -->
+                        <div class="flex-1 mk-panel p-8 text-center bg-red-900/10 border-red-900/50 border-t-4 border-t-red-600 shadow-[0_0_30px_rgba(220,38,38,0.1)]">
+                            <h3 class="text-2xl font-black mb-2 uppercase text-white font-myth">Student</h3>
+                            <p class="text-sm tracking-widest mb-6 font-bold uppercase text-red-500 font-base">Plays: Marc (The Hero/Voice)</p>
+                            <p class="text-lg italic font-medium text-gray-300 text-left">"Give me control of the body! If you don't give me control, we die!"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 22: THE SECOND WATCH -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent text-center">The Second Watch</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-6 text-center font-black text-white">Watch Again</h1>
+                    <p class="text-center text-lg mb-8 text-gray-400 font-bold max-w-3xl mx-auto">Now that you know the vocabulary and the story, watch the trailer one more time. It will make much more sense.</p>
+                    
+                    <div class="w-full aspect-video rounded-xl overflow-hidden border border-accent bg-black shadow-[0_0_40px_rgba(226,232,240,0.2)] relative shrink-0 max-w-5xl mx-auto">
+                        <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/x7Krla_UxRg?rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 23: SECOND WATCH ANALYSIS -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent text-center">Observation</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-10 text-center font-black text-white">New Perspective</h1>
+                    
+                    <div class="mk-panel p-12 max-w-4xl mx-auto w-full text-center">
+                        <span class="text-6xl mb-6 block opacity-80">👀</span>
+                        <p class="text-2xl font-bold leading-relaxed mb-8 text-white">
+                            "Was it easier to understand the trailer the second time? What new details did you see?"
+                        </p>
+                        
+                        <div class="bg-black/50 p-6 rounded text-left border border-gray-700">
+                            <p class="font-bold text-accent font-base text-sm mb-2 tracking-widest uppercase">🗣️ Prompt:</p>
+                            <p class="italic text-lg text-gray-300">"This time, I saw..." / "It was [ easier / harder ] to understand..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 24: HOMEWORK -->
+            <section class="slide">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Post-Class Assignment</h2>
+                    <h1 class="text-4xl md:text-6xl font-myth uppercase mb-10 text-white">Steven's Diary</h1>
+                    
+                    <div class="mk-panel p-10 max-w-3xl text-left border border-gray-600 bg-black/60 relative overflow-hidden w-full">
+                        <div class="absolute -top-4 -right-4 bg-accent text-[var(--btn-text)] font-black uppercase tracking-widest px-6 py-2 text-xs font-base transform rotate-6">HOMEWORK</div>
+                        <h3 class="text-2xl font-black mb-6 uppercase border-b border-gray-700 pb-3 tracking-widest font-myth text-white">Write a Diary Entry</h3>
+                        <p class="text-lg leading-relaxed font-medium mb-6 text-gray-300">
+                            "Imagine you are Steven. Write a short paragraph (50-100 words) in your diary about your terrible daily routine."
+                        </p>
+                        <ul class="list-disc pl-6 text-base font-bold space-y-3 text-gray-400">
+                            <li>Use the <strong class="text-white">Present Simple</strong> (I wake up, I go to work).</li>
+                            <li>Use <strong class="text-white">Negative sentences</strong> (I don't sleep well).</li>
+                            <li>Use at least 2 <strong class="text-white">Adverbs of Frequency</strong> (Always, Sometimes, Never).</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 25: RATING & REBOOT -->
+            <section class="slide">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-xs text-accent">Session Complete</h2>
+                    <h1 class="text-5xl md:text-7xl font-myth uppercase mb-10 text-white">Wake Up</h1>
+                    
+                    <div class="mk-panel p-8 text-center flex flex-col justify-center border border-gray-700 bg-black/50 max-w-2xl mx-auto w-full mb-12">
+                        <p class="mb-6 text-lg font-bold text-gray-400 uppercase tracking-widest font-base">Rate the chaos of this trailer:</p>
+                        <div class="flex justify-center gap-3 md:gap-6 mb-8">
+                            <button onclick="rate(1)" class="moon-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🌙</button>
+                            <button onclick="rate(2)" class="moon-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🌙</button>
+                            <button onclick="rate(3)" class="moon-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🌙</button>
+                            <button onclick="rate(4)" class="moon-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🌙</button>
+                            <button onclick="rate(5)" class="moon-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🌙</button>
+                        </div>
+                        <div id="rat-hub" class="hidden p-3 bg-gray-900 rounded-lg font-bold text-sm text-center uppercase tracking-widest text-accent w-max mx-auto font-base">> RATED <span id="star-c" class="text-white mx-2 font-black text-2xl"></span> MOONS.</div>
+                    </div>
+
+                    <button onclick="window.location.reload();" class="mk-btn px-12 py-5 text-xl shadow-[0_0_30px_var(--accent-glow)]">
+                        Go Back to Sleep
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- BOTTOM BAR -->
+    <footer class="fixed bottom-0 left-0 w-full h-16 md:h-20 bg-[var(--bg-top)]/95 backdrop-blur-xl border-t border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 transition-colors duration-1000">
+        <div class="hidden md:flex flex-1 items-center gap-2">
+            <span class="font-black text-xl tracking-widest uppercase text-[var(--accent)] font-myth">WOLFLIX</span>
+            <span class="text-xs uppercase tracking-widest border-l border-[var(--border-color)] pl-2 opacity-70 font-bold text-[var(--text-main)]">Masterclass</span>
+        </div>
+
+        <div class="flex items-center justify-center flex-1 gap-4 md:gap-6">
+            <button onclick="prevSlide()" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border-2 border-[var(--border-color)] rounded hover:bg-[var(--accent)] hover:text-[var(--btn-text)] transition-colors text-[var(--text-main)] shadow-sm font-bold" id="btn-prev">
+                <
+            </button>
+            <div class="w-32 md:w-40 bg-gray-300 h-2 md:h-3 rounded-full overflow-hidden border border-[var(--border-color)] shadow-inner">
+                <div id="lcd-prog" class="h-full bg-[var(--accent)] w-0 transition-all duration-300"></div>
+            </div>
+            <button onclick="nextSlide()" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border-2 border-[var(--border-color)] rounded hover:bg-[var(--accent)] hover:text-[var(--btn-text)] transition-colors text-[var(--text-main)] shadow-sm font-bold" id="btn-next">
+                >
+            </button>
+        </div>
+
+        <div class="flex-1 text-right font-bold tracking-widest uppercase text-sm md:text-lg font-myth text-[var(--text-muted)]">
+            Page <span id="page-num" class="text-[var(--accent)] ml-1 font-black">01</span> <span id="total-pages" class="opacity-50 text-xs font-base">/ 25</span>
+        </div>
+    </footer>
+
+    <!-- SLIDE-OUT NOTEPAD -->
+    <aside id="notepad-panel" class="fixed top-0 right-0 w-full max-w-md h-full bg-[var(--bg-bot)]/95 backdrop-blur-2xl border-l border-[var(--border-color)] z-50 translate-x-full flex flex-col shadow-[-10px_0_30px_rgba(0,0,0,0.5)] transition-transform duration-500">
+        <div class="p-6 border-b border-[var(--border-color)] bg-[var(--panel-bg)] flex justify-between items-center">
+            <h2 class="font-bold text-[var(--accent)] uppercase tracking-widest text-base font-myth">Steven's Notes</h2>
+            <button onclick="toggleNotepad()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] font-black text-2xl px-2 transition-colors">✕</button>
+        </div>
+        <textarea class="flex-1 w-full bg-transparent p-8 font-base text-[var(--text-main)] text-lg leading-relaxed outline-none resize-none placeholder:text-[var(--text-muted)]" placeholder="Type notes or student feedback here..."></textarea>
+    </aside>
+
+    <!-- JS LOGIC -->
+    <script>
+        // --- 1. Pagination Logic ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let isShattered = false;
+
+        function updateUI() {
+            document.getElementById('page-num').innerText = (currentSlide + 1).toString().padStart(2, '0');
+            document.getElementById('total-pages').innerText = totalSlides;
+            
+            const prog = document.getElementById('lcd-prog');
+            if(totalSlides > 1) prog.style.width = `${(currentSlide / (totalSlides - 1)) * 100}%`;
+
+            document.getElementById('btn-prev').disabled = currentSlide === 0;
+            document.getElementById('btn-next').disabled = currentSlide === totalSlides - 1;
+            
+            // Pausa o iframe se sair das páginas de vídeo (14 e 21 base 0)
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(iframe => {
+                const src = iframe.src;
+                iframe.src = src; 
+            });
+
+            // Reseta a rolagem da página que entra
+            slides[currentSlide].scrollTo(0,0);
+        }
+
+        function goToSlide(i) {
+            if (i < 0 || i >= totalSlides) return;
+            slides.forEach(s => s.classList.remove('active'));
+            currentSlide = i;
+            slides[currentSlide].classList.add('active');
+            updateUI();
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        window.nextSlide = nextSlide;
+        window.prevSlide = prevSlide;
+        window.goToSlide = goToSlide;
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // --- 2. Fullscreen & Notepad ---
+        function toggleNotepad() { document.getElementById('notepad-panel').classList.toggle('translate-x-full'); }
+
+        // --- 3. Praise System ---
+        function triggerPraise(main, icon) {
+            const popup = document.getElementById('praise-popup');
+            const textContainer = document.getElementById('praise-text');
+            textContainer.innerHTML = `${main} <span>${icon}</span>`;
+            popup.classList.remove('hidden', 'praise-anim');
+            void popup.offsetWidth;
+            popup.classList.add('praise-anim');
+            setTimeout(() => { popup.classList.remove('praise-anim'); popup.classList.add('hidden'); }, 2500);
+        }
+
+        // --- 4. THE SHATTERED MIRROR (WOW Mechanic) ---
+        function triggerMirrorShatter() {
+            if (isShattered) { nextSlide(); return; }
+            
+            const btn = document.getElementById('shatter-btn');
+            if (btn) btn.disabled = true;
+            
+            const overlay = document.getElementById('mirror-layer');
+            overlay.classList.add('mirror-active');
+            
+            // Troca o tema visual enquanto a tela está preta
+            setTimeout(() => {
+                document.body.classList.add('theme-moon');
+                document.getElementById('header-title').innerText = "MARC SPECTOR";
+                document.getElementById('header-icon').innerText = "🌙";
+                isShattered = true;
+            }, 1000);
+
+            // Avança slide automaticamente
+            setTimeout(() => {
+                nextSlide(); 
+                overlay.classList.remove('mirror-active');
+            }, 3500);
+        }
+
+        // --- 5. Click-to-Match Game Logic (Pages 6 & 7) ---
+        let selectedWord = { 1: null, 2: null };
+        let matchCount = { 1: 0, 2: 0 };
+
+        function handleMatchSelect(btn, type, lexId) {
+            if(btn.classList.contains('matched')) return;
+
+            if(type === 'word') {
+                document.querySelectorAll(`.word-btn-${lexId}`).forEach(b => {
+                    if(!b.classList.contains('matched')) b.classList.remove('selected');
+                });
+                btn.classList.add('selected');
+                selectedWord[lexId] = btn;
+            } else if (type === 'def' && selectedWord[lexId]) {
+                if(btn.dataset.match === selectedWord[lexId].dataset.match) {
+                    // Match Success
+                    btn.classList.add('matched');
+                    selectedWord[lexId].classList.add('matched');
+                    // Hide the left word to save space
+                    selectedWord[lexId].style.display = 'none';
+                    // Show Follow up
+                    btn.querySelector('.def-text').innerHTML = `<strong>${selectedWord[lexId].innerText}:</strong> ` + btn.querySelector('.def-text').innerText;
+                    btn.querySelector('.follow-up').classList.remove('hidden');
+                    
+                    selectedWord[lexId] = null;
+                    matchCount[lexId]++;
+                    if(matchCount[lexId] === 4) triggerPraise('SYSTEM DECRYPTED!', '🔓');
+                } else {
+                    // Error
+                    btn.classList.add('error-shake', 'border-red-500', 'bg-red-50');
+                    setTimeout(() => { btn.classList.remove('error-shake', 'border-red-500', 'bg-red-50'); }, 400);
+                }
+            }
+        }
+
+        // --- 6. Clickable Script Modal ---
+        function showDef(word, def, prompt) {
+            document.getElementById('dict-word').innerText = word;
+            document.getElementById('dict-def').innerText = def;
+            document.getElementById('dict-prompt').innerText = prompt;
+            document.getElementById('dict-modal').style.display = 'flex';
+        }
+        function closeDict() { document.getElementById('dict-modal').style.display = 'none'; }
+
+        // --- 7. Rating ---
+        function rate(n) {
+            const drops = document.querySelectorAll('.moon-rating');
+            drops.forEach((d, i) => {
+                d.classList.toggle('grayscale', i >= n);
+                d.classList.toggle('opacity-30', i >= n);
+                if(i < n) d.style.filter = "drop-shadow(0 0 15px rgba(226,232,240,0.8))";
+                else d.style.filter = "none";
+            });
+            document.getElementById('rat-hub').classList.remove('hidden');
+            document.getElementById('star-c').innerText = n;
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
